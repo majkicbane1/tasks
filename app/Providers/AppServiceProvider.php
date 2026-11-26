@@ -47,8 +47,8 @@ class AppServiceProvider extends ServiceProvider
                 ->line("Link važi {$minutes} minuta. Ako nisi tražio promenu, ne moraš ništa da radiš.");
         });
 
-        Paginator::defaultView('vendor.pagination.app');
-        Paginator::defaultSimpleView('vendor.pagination.app-simple');
+        Paginator::defaultView('partials.pagination');
+        Paginator::defaultSimpleView('partials.pagination-simple');
 
         View::share('money', fn ($amount, $currency = 'EUR') => number_format((float) $amount, 2, ',', '.') . ' ' . $currency);
     }
