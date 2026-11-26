@@ -6,6 +6,7 @@ use App\Models\Setting;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 
@@ -45,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
                 ->action('Postavi novu lozinku', $url)
                 ->line("Link važi {$minutes} minuta. Ako nisi tražio promenu, ne moraš ništa da radiš.");
         });
+
+        Paginator::defaultView('vendor.pagination.app');
+        Paginator::defaultSimpleView('vendor.pagination.app-simple');
 
         View::share('money', fn ($amount, $currency = 'EUR') => number_format((float) $amount, 2, ',', '.') . ' ' . $currency);
     }

@@ -1,4 +1,4 @@
-<x-layouts.app title="Novi task" active="projects" eyebrow="Izaberi projekat">
+<x-layouts.app title="Novi task" :active="$client ? 'clients' : 'projects'" :eyebrow="$client ? 'Izaberi projekat · '.$client->company_name : 'Izaberi projekat'">
     <div class="space-y-6">
         @forelse($projects as $group)
             <section>
@@ -14,7 +14,9 @@
                 </div>
             </section>
         @empty
-            <p class="text-sm text-slate-500">Prvo dodaj projekat.</p>
+            <p class="text-sm text-slate-500">Prvo dodaj projekat.
+                <a href="{{ route('projects.create', $client ? ['client_id' => $client->id] : []) }}" class="ml-1 font-semibold text-teal-700 hover:underline">Novi projekat →</a>
+            </p>
         @endforelse
     </div>
 </x-layouts.app>

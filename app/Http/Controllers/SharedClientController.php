@@ -32,7 +32,12 @@ class SharedClientController extends Controller
 
         return view('shared.projects', [
             'client' => $client,
-            'projects' => $client->projects()->latest()->get(),
+            'projects' => $client->projects()
+                ->withCount(['workEntries as tasks_count' => fn ($q) => $q->where('visible_to_client', true)])
+                ->withSum(['workEntries as hours_sum' => fn ($q) => $q->where('visible_to_client', true)], 'hours')
+                ->withMax(['workEntries as last_worked_on' => fn ($q) => $q->where('visible_to_client', true)], 'worked_on')
+                ->latest()
+                ->get(),
             'shareToken' => $token,
         ]);
     }

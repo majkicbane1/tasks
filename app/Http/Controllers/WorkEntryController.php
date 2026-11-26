@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use App\Models\Project;
 use App\Models\WorkEntry;
 use App\Support\TenantRule;
@@ -18,8 +19,18 @@ class WorkEntryController extends Controller
     public function create(Request $request)
     {
         if (! $request->filled('project_id')) {
+            $projects = Project::with('client')
+                ->when($request->filled('client_id'), fn ($q) => $q->where('client_id', $request->integer('client_id')))
+                ->get();
+
+            // client with a single project: skip the picker
+            if ($request->filled('client_id') && $projects->count() === 1) {
+                return redirect()->route('work-entries.create', ['project_id' => $projects->first()->id]);
+            }
+
             return view('work-entries.pick-project', [
-                'projects' => Project::with('client')->get()->sortBy(fn ($p) => mb_strtolower($p->client->company_name.' '.$p->name))->groupBy('client_id'),
+                'projects' => $projects->sortBy(fn ($p) => mb_strtolower($p->client->company_name.' '.$p->name))->groupBy('client_id'),
+                'client' => $request->filled('client_id') ? Client::find($request->integer('client_id')) : null,
             ]);
         }
 
