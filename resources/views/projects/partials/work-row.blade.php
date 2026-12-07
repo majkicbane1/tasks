@@ -3,10 +3,9 @@
     $isInvoiced = (bool) $entry->invoiced_at && ! $isPaid;
     $date = $entry->worked_on?->format('d.m.Y.') ?: '—';
 @endphp
-<tr data-entry-id="{{ $entry->id }}" @if($canManage) draggable="true" @endif class="group {{ ($mutePaid ?? false) && $isPaid ? 'opacity-50' : '' }}">
+<tr data-entry-id="{{ $entry->id }}" class="group {{ ($mutePaid ?? false) && $isPaid ? 'opacity-50' : '' }}">
     @if($canManage)
-        <td class="w-8 cursor-grab !pr-0 text-slate-300 group-hover:text-slate-500" title="Prevuci za redosled"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></td>
-        <td class="w-10 !pl-2 !pr-0"><input type="checkbox" value="{{ $entry->id }}" data-bulk-item data-invoiceable="{{ $entry->payment_id ? 0 : 1 }}" class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2fa862]" aria-label="Izaberi task"></td>
+        <td class="w-10 !pr-0"><input type="checkbox" value="{{ $entry->id }}" data-bulk-item data-invoiceable="{{ $entry->payment_id ? 0 : 1 }}" class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2fa862]" aria-label="Izaberi task"></td>
     @endif
     <td class="whitespace-nowrap text-slate-600" data-date-cell="{{ $entry->id }}" data-col="date" data-v="{{ ($entry->worked_on ?? $entry->created_at)?->format('Y-m-d') }}">{{ $date }}</td>
     @if($showProject)<td class="text-slate-600" data-col="project" data-v="{{ $entry->project?->name }}">@if($entry->project)<a href="{{ route('projects.show', $entry->project) }}" class="hover:text-teal-700 hover:underline">{{ $entry->project->name }}</a>@else-@endif</td>@endif

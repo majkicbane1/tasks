@@ -32,8 +32,7 @@ class ClientLists
             ->when($from, fn ($query) => $query->whereRaw('COALESCE(worked_on, created_at) >= ? and COALESCE(worked_on, created_at) < ?', [$from, $to]))
             ->when(! $admin, fn ($query) => $query->where('visible_to_client', true))
             ->when($sort, fn ($query) => self::applySort($query, $sort, $dir))
-            ->orderByDesc('sort_order')
-            ->orderByDesc('id');
+            ->newestFirst();
     }
 
     /** Column sort chosen by clicking a table header; unknown keys are ignored (default order stays). */

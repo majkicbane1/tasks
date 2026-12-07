@@ -46,8 +46,7 @@
             <thead class="text-left">
                 <tr>
                     @if($canManage)
-                        <th class="w-8 !pr-0"></th>
-                        <th class="w-10 !pl-2 !pr-0"><input type="checkbox" data-bulk-all class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2fa862]" aria-label="Izaberi sve"></th>
+                        <th class="w-10 !pr-0"><input type="checkbox" data-bulk-all class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2fa862]" aria-label="Izaberi sve"></th>
                     @endif
                     @foreach ([['date', 'Datum', ''], ['project', 'Projekat', ''], ['title', 'Opis', ''], ['hours', 'Sati', 'justify-end'], ['amount', 'Ukupno', 'justify-end'], ['status', 'Status', '']] as [$key, $label, $align])
                         @continue($key === 'project' && ! $showProject)
@@ -58,7 +57,7 @@
                     @if($canManage)<th></th>@endif
                 </tr>
             </thead>
-            <tbody id="work-entry-sortable" data-bulk-group data-reorder-url="{{ $canManage ? route('work-entries.reorder') : '' }}" class="divide-y divide-slate-100/80">
+            <tbody id="work-entry-sortable" data-bulk-group class="divide-y divide-slate-100/80">
                 @forelse($entries as $entry)
                     @include('projects.partials.work-row')
                 @empty
@@ -106,48 +105,3 @@
         </div>
     @endif
 </section>
-
-@if($canManage)
-    <script>
-        (() => {
-            const tbody = document.getElementById('work-entry-sortable');
-            if (!tbody || !tbody.dataset.reorderUrl) return;
-
-            let dragged = null;
-
-            tbody.addEventListener('dragstart', (event) => {
-                const row = event.target.closest('tr[data-entry-id]');
-                if (!row) return;
-                dragged = row;
-                row.classList.add('opacity-50');
-            });
-
-            tbody.addEventListener('dragend', () => {
-                dragged?.classList.remove('opacity-50');
-                dragged = null;
-            });
-
-            tbody.addEventListener('dragover', (event) => {
-                event.preventDefault();
-                const row = event.target.closest('tr[data-entry-id]');
-                if (!row || row === dragged) return;
-                const rect = row.getBoundingClientRect();
-                const after = event.clientY > rect.top + rect.height / 2;
-                tbody.insertBefore(dragged, after ? row.nextSibling : row);
-            });
-
-            tbody.addEventListener('drop', async () => {
-                const entries = Array.from(tbody.querySelectorAll('tr[data-entry-id]')).map((row) => row.dataset.entryId);
-                await fetch(tbody.dataset.reorderUrl, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': @json(csrf_token()),
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({ entries }),
-                });
-            });
-        })();
-    </script>
-@endif

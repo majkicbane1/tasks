@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\Project;
-use App\Models\WorkEntry;
 use App\Services\ClientLists;
 use Illuminate\Http\Request;
 
@@ -49,7 +48,7 @@ class SharedClientController extends Controller
 
         $project->load([
             'client',
-            'workEntries' => fn ($query) => $query->where('visible_to_client', true)->orderByDesc('sort_order')->orderByDesc('id'),
+            'workEntries' => fn ($query) => $query->where('visible_to_client', true)->newestFirst(),
             'payments' => fn ($query) => $query->where('visible_to_client', true)->latest('paid_on'),
         ]);
 
@@ -59,14 +58,5 @@ class SharedClientController extends Controller
     private function client(string $token): Client
     {
         return Client::where('share_token', $token)->firstOrFail();
-    }
-
-    private function workEntries(Client $client)
-    {
-        return WorkEntry::whereHas('project', fn ($query) => $query->where('client_id', $client->id))
-            ->with('project')
-            ->where('visible_to_client', true)
-            ->orderByDesc('sort_order')
-            ->orderByDesc('id');
     }
 }

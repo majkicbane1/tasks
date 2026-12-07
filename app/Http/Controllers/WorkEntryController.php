@@ -78,29 +78,6 @@ class WorkEntryController extends Controller
         return redirect()->route('projects.show', $project)->with('status', 'Task je obrisan.');
     }
 
-    public function reorder(Request $request)
-    {
-        $data = $request->validate([
-            'entries' => ['required', 'array'],
-            'entries.*' => ['integer', 'exists:work_entries,id'],
-        ]);
-
-        $ids = $data['entries'];
-
-        // Only part of the list may be loaded (load more), so reuse the sort values these
-        // entries already hold and hand them out in the new order instead of renumbering.
-        $slots = WorkEntry::whereIn('id', $ids)->pluck('sort_order')->sortDesc()->values();
-        $valid = $slots->count() === count($ids) && $slots->min() > 0 && $slots->unique()->count() === $slots->count();
-
-        foreach ($ids as $index => $entryId) {
-            WorkEntry::whereKey($entryId)->update([
-                'sort_order' => $valid ? $slots[$index] : (count($ids) - $index) * 10,
-            ]);
-        }
-
-        return response()->json(['status' => 'ok']);
-    }
-
     public function bulkUpdate(Request $request)
     {
         $data = $request->validate([

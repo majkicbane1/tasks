@@ -137,8 +137,6 @@ Route::middleware(['auth', 'account_usable'])->group(function () {
             ->whereNumber('client')
             ->name('clients.share');
         Route::resource('projects', ProjectController::class)->except('show');
-        Route::patch('/work-entries/reorder', [WorkEntryController::class, 'reorder'])
-            ->name('work-entries.reorder');
         Route::patch('/work-entries/bulk', [WorkEntryController::class, 'bulkUpdate'])
             ->name('work-entries.bulk');
         Route::delete('/work-entries/bulk', [WorkEntryController::class, 'bulkDestroy'])

@@ -101,10 +101,11 @@ function bulkScope(scope) {
         const ids = [...sel];
         const data = await send('PATCH', scope.dataset.bulkUrl, { ids, worked_on: date }, e.currentTarget);
         if (!data) return;
-        ids.forEach((id) => scope.querySelectorAll(`[data-date-cell="${id}"]`).forEach((c) => (c.textContent = data.date)));
         sel.clear();
         render();
-        toast(`Datum promenjen za ${data.updated} taskova (${data.date})`);
+        toast(`Datum promenjen za ${data.updated} taskova (${data.date}). Osvežavam…`);
+        // the list is ordered by date, so the changed entries have to move
+        setTimeout(() => window.location.reload(), 900);
     });
 
     // change the status marker (Otvoreno / Fakturisano / Plaćeno) of the selected entries

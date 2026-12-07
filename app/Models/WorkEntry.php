@@ -28,6 +28,12 @@ class WorkEntry extends Model
         ];
     }
 
+    /** The only default order of task lists: newest work date first (undated ones by creation date). */
+    public function scopeNewestFirst($query)
+    {
+        return $query->orderByRaw('COALESCE(worked_on, created_at) desc')->orderByDesc('id');
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class);
