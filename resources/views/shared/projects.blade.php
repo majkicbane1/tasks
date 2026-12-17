@@ -22,8 +22,9 @@
                 'last' => $p->last_worked_on ? \Illuminate\Support\Carbon::parse($p->last_worked_on) : null,
             ];
         })->sortByDesc(fn ($c) => [$c->p->status === 'active', $c->last?->timestamp ?? 0])->values();
-        $sumBilled = $cards->sum('billed');
-        $sumPaid = $cards->sum('paid');
+        // client-level totals, so "Preostalo" always matches "Dugovanje" on the overview
+        $sumBilled = $client->total_work_amount + $client->total_expenses;
+        $sumPaid = $client->total_payments;
         $summary = [
             ['Projekata', $projects->count(), $projects->where('status', 'active')->count().' aktivnih'],
             ['Sati rada', number_format($cards->sum('hours'), 1, ',', '.'), $projects->sum('tasks_count').' taskova'],
